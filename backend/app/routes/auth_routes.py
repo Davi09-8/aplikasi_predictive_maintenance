@@ -12,11 +12,20 @@ class UserLogin(BaseModel):
 
 @router.post('/register', response_model=schemas.UserResponse)
 def register(user_in: schemas.UserCreate, db: Session = Depends(get_db)):
+    # 1. Validasi Username
     db_user = db.query(models.User).filter(models.User.username == user_in.username).first()
     if db_user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail='Username sudah terdaftar'
+        )
+        
+    # 2. Validasi Email Terdaftar
+    db_email = db.query(models.User).filter(models.User.email == user_in.email).first()
+    if db_email:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail='Email sudah terdaftar'
         )
         
     total_users = db.query(models.User).count()
@@ -28,7 +37,7 @@ def register(user_in: schemas.UserCreate, db: Session = Depends(get_db)):
     hashed_pwd = auth.get_password_hash(user_in.password)
     new_user = models.User(
         username=user_in.username,
-        email=user_in.email if user_in.email else f"{user_in.username}@example.com",
+        email=user_in.email,
         password=hashed_pwd,
         nama_lengkap=user_in.nama_lengkap,
         role=assigned_role

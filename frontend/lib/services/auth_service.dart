@@ -49,12 +49,13 @@ class AuthService {
     return _parseResponse(response, 'Gagal login');
   }
 
-  Future<Map<String, dynamic>> register(
-    String username,
-    String password,
-    String namaLengkap,
-    String role,
-  ) async {
+  Future<Map<String, dynamic>> register({
+    required String username,
+    required String password,
+    required String namaLengkap,
+    required String role,
+    required String email,
+  }) async {
     final response = await http.post(
       Uri.parse('${ApiConfig.baseUrl}/auth/register'),
       headers: ApiConfig.getHeaders(),
@@ -63,6 +64,7 @@ class AuthService {
         'password': password,
         'nama_lengkap': namaLengkap,
         'role': role,
+        'email': email,
       }),
     );
     return _parseResponse(response, 'Gagal registrasi');

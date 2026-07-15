@@ -54,11 +54,23 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> register(String username, String password, String namaLengkap, String role) async {
+  Future<bool> register({
+    required String username,
+    required String password,
+    required String namaLengkap,
+    required String role,
+    required String email,
+  }) async {
     _setLoading(true);
     _clearError();
     try {
-      await _authService.register(username, password, namaLengkap, role);
+      await _authService.register(
+        username: username,
+        password: password,
+        namaLengkap: namaLengkap,
+        role: role,
+        email: email,
+      );
       _isLoading = false;
       notifyListeners();
       return true;

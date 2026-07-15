@@ -16,6 +16,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _fullNameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   
@@ -27,6 +28,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void dispose() {
     _usernameController.dispose();
     _fullNameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -37,10 +39,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     final auth = Provider.of<AuthProvider>(context, listen: false);
     final success = await auth.register(
-      _usernameController.text.trim(),
-      _passwordController.text,
-      _fullNameController.text.trim(),
-      _selectedRole,
+      username: _usernameController.text.trim(),
+      password: _passwordController.text,
+      namaLengkap: _fullNameController.text.trim(),
+      role: _selectedRole,
+      email: _emailController.text.trim(),
     );
 
     if (success && mounted) {
@@ -97,10 +100,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 16.0),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 500.0),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
                       'Buat Akun Anda',
@@ -142,6 +148,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return 'Username wajib diisi';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 20.0),
+                    CustomTextField(
+                      controller: _emailController,
+                      label: 'Alamat Email',
+                      hint: 'Masukkan alamat email Anda',
+                      prefixIcon: Icons.email_outlined,
+                      keyboardType: TextInputType.emailAddress,
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Alamat email wajib diisi';
+                        }
+                        final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                        if (!emailRegex.hasMatch(value)) {
+                          return 'Format email tidak valid';
                         }
                         return null;
                       },
@@ -269,6 +293,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

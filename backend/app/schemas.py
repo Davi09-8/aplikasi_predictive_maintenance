@@ -15,12 +15,13 @@ class TokenData(BaseModel):
 
 class UserBase(BaseModel):
     username: str
-    email: Optional[str] = None
+    email: str
     nama_lengkap: str
     role: str = 'teknisi'
 
 class UserCreate(UserBase):
     password: str
+    otp_code: Optional[str] = None
 
 class UserUpdate(BaseModel):
     nama_lengkap: Optional[str] = None
